@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temporal Utilities Suite</title>
+    <style>
+        /* Unified CSS Architecture */
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #0056b3;
+            --bg-color: #f4f4f9;
+            --panel-bg: #ffffff;
+            --text-main: #333333;
+            --border-color: #cccccc;
+            --error-color: #d9534f;
+            --border-radius: 8px;
+            --transition-speed: 0.2s;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .app-container {
+            background: var(--panel-bg);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 480px; /* Slightly widened to accommodate 3 tabs */
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .app-header h2 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary-color);
+            font-size: 1.6rem;
+        }
+
+        .app-header p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        /* Tab Navigation Mechanics */
+        .tab-controls {
+            display: flex;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.75rem 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px; /* Overlap border */
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-color);
+            background-color: #f8f9fa;
+        }
+
+        .tab-btn.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .tab-content {
+            display: none; /* Hidden by default */
+            animation: fadeIn var(--transition-speed) ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block; /* Visible when active class is applied */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Shared Form Controls */
+        .control-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color var(--transition-speed);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.1);
+        }
+
+        /* Layout specific to the Time Adder */
+        .time-inputs {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .time-inputs input, .time-inputs select {
+            flex: 1;
+            text-align: center;
+        }
+
+        .time-separator {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 0.85rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background-color var(--transition-speed);
+        }
+
+        .action-btn:hover {
+            background-color: #004494;
+        }
+
+        .output-panel {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            text-align: center;
+            min-height: 1.5rem;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .output-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .output-value {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .error-text {
+            color: var(--error-color);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="app-header">
+            <h2>Temporal Utilities Suite</h2>
+            <p>Designed by Prof. Rahul M. Samant | HOD-IT, NBNSTIC</p>
+        </div>
+
+        <div class="tab-controls">
+            <button class="tab-btn active" onclick="switchTab(event, 'adderTab')">Date Calculator</button>
+            <button class="tab-btn" onclick="switchTab(event, 'weekdayTab')">Weekday Finder</button>
+            <button class="tab-btn" onclick="switchTab(event, 'timeTab')">Time Adder</button>
+        </div>
+
+        <div id="adderTab" class="tab-content active">
+            <div class="control-group">
+                <label for="startDate">Initial Date:</label>
+                <input type="date" id="startDate" required>
+            </div>
+            
+            <div class="control-group">
+                <label for="daysToAdd">Delta (Days to Add/Subtract):</label>
+                <input type="number" id="daysToAdd" value="0" required>
+            </div>
+            
+            <button class="action-btn" onclick="computeTargetDate()">Compute Target Date</button>
+            
+            <div class="output-panel" id="adderResultContainer" style="display: none;">
+                <span class="output-label">Calculated Date</span>
+                <div class="output-value" id="adderOutput"></div>
+            </div>
+        </div>
+
+        <div id="weekdayTab" class="tab-content">
+            <div class="control-group">
+                <label for="yearInput">Year:</label>
+                <input type="number" id="yearInput" required placeholder="e.g., 2026">
+            </div>
+
+            <div class="control-group">
+                <label for="monthSelect">Month:</label>
+                <select id="monthSelect">
+                    <option value="0">January</option>
+                    <option value="1">February</option>
+                    <option value="2">March</option>
+                    <option value="3">April</option>
+                    <option value="4">May</option>
+                    <option value="5">June</option>
+                    <option value="6">July</option>
+                    <option value="7">August</option>
+                    <option value="8">September</option>
+                    <option value="9">October</option>
+                    <option value="10">November</option>
+                    <option value="11">December</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="occurrenceSelect">Occurrence:</label>
+                <select id="occurrenceSelect">
+                    <option value="1">1st</option>
+                    <option value="2">2nd</option>
+                    <option value="3">3rd</option>
+                    <option value="4">4th</option>
+                    <option value="5">5th</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="daySelect">Day of Week:</label>
+                <select id="daySelect">
+                    <option value="0">Sunday</option>
+                    <option value="1">Monday</option>
+                    <option value="2">Tuesday</option>
+                    <option value="3">Wednesday</option>
+                    <option value="4">Thursday</option>
+                    <option value="5">Friday</option>
+                    <option value="6">Saturday</option>
+                </select>
+            </div>
+
+            <button class="action-btn" onclick="calculateNthWeekday()">Locate Date</button>
+
+            <div class="output-panel" id="weekdayResultContainer" style="display: none;">
+                <span class="output-label">Target Date</span>
+                <div class="output-value" id="weekdayOutput"></div>
+            </div>
+        </div>
+
+        <div id="timeTab" class="tab-content">
+            <div class="control-group">
+                <label>Initial Time (12-hr):</label>
+                <div class="time-inputs">
+                    <input type="number" id="timeHours" min="1" max="12" placeholder="HH" value="12">
+                    <span class="time-separator">:</span>
+                    <input type="number" id="timeMinutes" min="0" max="59" placeholder="MM" value="00">
+                    <select id="timePeriod">
+                        <option value="AM">AM</option>
+                        <option value="PM">PM</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="addMinutes">Minutes to Add/Subtract:</label>
+                <input type="number" id="addMinutes" placeholder="e.g., 45 or -120" value="0">
+            </div>
+
+            <button class="action-btn" onclick="calculateTime()">Calculate New Time</button>
+
+            <div class="output-panel" id="timeResultContainer" style="display: none;">
+                <span class="output-label">Resulting Time</span>
+                <div class="output-value" id="timeOutput" style="font-size: 1.5rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * State Management: Handles UI rendering of active tabs.
+         */
+        function switchTab(evt, tabId) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            const tabButtons = document.getElementsByClassName("tab-btn");
+
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove("active");
+            }
+
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        /**
+         * Logic Component 1: Delta Date Computation
+         */
+        function computeTargetDate() {
+            const dateInput = document.getElementById('startDate').value;
+            const daysInput = parseInt(document.getElementById('daysToAdd').value, 10);
+            const container = document.getElementById('adderResultContainer');
+            const output = document.getElementById('adderOutput');
+
+            if (!dateInput || isNaN(daysInput)) {
+                alert("Please provide a valid initial date and a numerical delta.");
+                return;
+            }
+
+            const targetDate = new Date(dateInput);
+            targetDate.setDate(targetDate.getDate() + daysInput);
+
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            output.textContent = targetDate.toLocaleDateString(undefined, options);
+            output.className = 'output-value';
+            container.style.display = 'block';
+        }
+
+        /**
+         * Logic Component 2: N-th Weekday Computation
+         */
+        function calculateNthWeekday() {
+            const year = parseInt(document.getElementById('yearInput').value, 10);
+            const month = parseInt(document.getElementById('monthSelect').value, 10);
+            const occurrence = parseInt(document.getElementById('occurrenceSelect').value, 10);
+            const targetDay = parseInt(document.getElementById('daySelect').value, 10);
+            
+            const container = document.getElementById('weekdayResultContainer');
+            const output = document.getElementById('weekdayOutput');
+
+            if (isNaN(year)) {
+                output.textContent = "Critical: Invalid year input.";
+                output.className = 'output-value error-text';
+                container.style.display = 'block';
+                return;
+            }
+
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            const firstOccurrenceDate = 1 + ((targetDay - firstDayOfMonth + 7) % 7);
+            const targetDateNum = firstOccurrenceDate + ((occurrence - 1) * 7);
+            const finalDate = new Date(year, month, targetDateNum);
+
+            if (finalDate.getMonth() !== month) {
+                output.textContent = "Error: This occurrence does not exist for the selected month/year.";
+                output.className = 'output-value error-text';
+            } else {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                output.textContent = finalDate.toLocaleDateString(undefined, options);
+                output.className = 'output-value';
+            }
+            
+            container.style.display = 'block';
+        }
+
+        /**
+         * Logic Component 3: Time Addition/Subtraction with Modulo Boundary Enforcement
+         */
+        function calculateTime() {
+            const hh = parseInt(document.getElementById('timeHours').value, 10) || 12;
+            const mm = parseInt(document.getElementById('timeMinutes').value, 10) || 0;
+            const period = document.getElementById('timePeriod').value;
+            const addMins = parseInt(document.getElementById('addMinutes').value, 10) || 0;
+            
+            const container = document.getElementById('timeResultContainer');
+            const output = document.getElementById('timeOutput');
+
+            // Normalize to 24-hour baseline
+            let hours24 = hh;
+            if (period === 'AM' && hh === 12) hours24 = 0;
+            if (period === 'PM' && hh !== 12) hours24 += 12;
+
+            // Compute net scalar minutes and apply mathematical bounds for daily cycles
+            let totalMinutes = (hours24 * 60) + mm + addMins;
+            totalMinutes = ((totalMinutes % 1440) + 1440) % 1440;
+
+            // Denormalize back to standard 12-hour format
+            let newHours24 = Math.floor(totalMinutes / 60);
+            let newMins = totalMinutes % 60;
+
+            let newPeriod = newHours24 >= 12 ? 'PM' : 'AM';
+            let newHours12 = newHours24 % 12;
+            newHours12 = newHours12 === 0 ? 12 : newHours12;
+
+            const formattedHours = newHours12.toString().padStart(2, '0');
+            const formattedMins = newMins.toString().padStart(2, '0');
+
+            output.textContent = `${formattedHours}:${formattedMins} ${newPeriod}`;
+            container.style.display = 'block';
+        }
+
+        /**
+         * Lifecycle Hook: Initialize forms upon DOM resolution.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            document.getElementById('startDate').valueAsDate = today;
+            document.getElementById('yearInput').value = today.getFullYear();
+            document.getElementById('monthSelect').value = today.getMonth();
+        });
+    </script>
+</body>
+</html>
